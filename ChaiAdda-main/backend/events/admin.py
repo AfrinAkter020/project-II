@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Event, Category, Attendance
+from .models import User, Event, Category, Attendance, Club, ClubFollow
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
@@ -47,3 +47,15 @@ class AttendanceAdmin(admin.ModelAdmin):
     list_filter = ('status',)
     search_fields = ('user__email', 'event__title')
 
+
+@admin.register(Club)
+class ClubAdmin(admin.ModelAdmin):
+    list_display = ('name', 'category', 'contact_name', 'contact_email', 'is_active')
+    list_filter = ('category', 'is_active')
+    search_fields = ('name', 'description', 'contact_name', 'contact_email')
+
+
+@admin.register(ClubFollow)
+class ClubFollowAdmin(admin.ModelAdmin):
+    list_display = ('user', 'club', 'created_at')
+    search_fields = ('user__email', 'club__name')

@@ -16,6 +16,8 @@ CampusAdda centralizes campus event discovery and creation in one place, making 
 - **Attendance System**: Join/leave events with simple click
 - **Search**: Find events by title or category
 - **Role-Based Access**: Different permissions for admin and regular users
+- **Volunteer Management**: Students can apply to volunteer for events with a preferred role and skills; event managers can approve/reject applications and assign roles, reporting times, shifts, and duty zones
+- **Volunteer Dashboard**: Volunteers can view assignments, check in on the event date, and keep a completion history with an optional certificate note
 
 ## Technical Stack
 ### Frontend: ReactJS
@@ -65,12 +67,18 @@ CampusAdda centralizes campus event discovery and creation in one place, making 
 
 ### Quick Start (Full Stack)
 
-1. **Set up PostgreSQL**
-Install and start PostgreSQL, then create a database named `chaiadda` (or use another name in `POSTGRES_DB`). In PowerShell, configure the connection before running Django:
+For local development, the backend uses `backend/db.sqlite3` by default. This file keeps your events and clubs when you stop and restart the app. In the backend folder, run:
 
 ```powershell
-$env:POSTGRES_DB = "chaiadda"
-$env:POSTGRES_USER = "postgres"
+python manage.py migrate
+python manage.py runserver
+```
+
+For the existing local PostgreSQL setup, Django connects to `chai_adda_db` as `chaiadda_app` by default. To use another PostgreSQL database, set these values before running Django:
+
+```powershell
+$env:POSTGRES_DB = "chai_adda_db"
+$env:POSTGRES_USER = "chaiadda_app"
 $env:POSTGRES_PASSWORD = "your-local-postgres-password"
 $env:POSTGRES_HOST = "127.0.0.1"
 $env:POSTGRES_PORT = "5432"
@@ -86,10 +94,10 @@ python manage.py createsuperuser  # Create admin account
 python manage.py runserver      # Start on http://127.0.0.1:8000
 ```
 
-The backend uses PostgreSQL by default. The connection settings above apply to the current PowerShell session; configure them in your deployment environment for persistent use. Existing SQLite data is not copied automatically. To explicitly use SQLite for local development, set:
+Set `DB_ENGINE` to select PostgreSQL. These connection settings apply only to the current PowerShell session; set them again in each new terminal or configure them in your deployment environment. Existing SQLite data is not copied automatically.
 
 ```powershell
-$env:DB_ENGINE = "sqlite"
+$env:DB_ENGINE = "postgresql"
 ```
 
 ### Creating a Superuser (Admin Account)
@@ -108,16 +116,7 @@ You'll be prompted to enter:
 - **Last name**: Your last name  
 - **Password**: Secure password (you can bypass validation if needed for development)
 
-**Example:**
-```bash
-Email address: afrin@gmail.com
-Username: afrin
-First name: Afrin
-Last name: Akter
-Password: password123
-Password (again): password123
-Superuser created successfully.
-```
+**Example:** Create the account with your own local credentials.
 
 The superuser can:
 - Access Django admin panel
@@ -168,21 +167,9 @@ npm start                       # Start on http://localhost:3000
 - **API**: `http://127.0.0.1:8000/api/` - Backend API endpoints
 - **Admin**: `http://127.0.0.1:8000/admin/` - Django admin panel
 
-##  Login Credentials
+## Login Credentials
 
-### Django Admin Panel (`http://127.0.0.1:8000/admin/`)
-- **Email:** `afrin@gmail.com`
-- **Username:** `afrin` 
-- **Password:** `password123`
-- **Role:** Superuser (Full admin access)
-
-### CampusAdda Frontend (`http://localhost:3000/`)
-Use any of these Gmail accounts:
-- **Email:** `afrin@gmail.com` | **Password:** `password123` (Admin)
-- **Email:** `antora@gmail.com` | **Password:** `password123` (User)  
-- **Email:** `nusrat@gmail.com` | **Password:** `password123` (User)
-
-**Note:** All accounts use the same password: `password123`
+Use locally configured accounts for development. Do not commit real passwords.
 
 ### Individual Setup
 
@@ -224,6 +211,13 @@ python manage.py runserver
 ### Attendance
 - `GET /api/attendances/` - List user's event attendance
 - `POST /api/attendances/create/` - Join/Leave event
+
+### Volunteer Management
+- `POST /api/events/{id}/volunteers/` - Apply to volunteer for an event
+- `GET /api/events/{id}/volunteers/` - Managers see all applications; students see their own
+- `GET /api/volunteers/mine/` - View the signed-in user's volunteer dashboard/history
+- `PATCH /api/volunteers/{id}/manage/` - Event manager approves/rejects and assigns role, reporting time, shift, duty zone, or completion note
+- `POST /api/volunteers/{id}/check-in/` - Approved volunteer checks in on the event date
 
 ## Current Features (Full Stack)
 - **Responsive Design**: Works on desktop, tablet, and mobile
@@ -335,11 +329,3 @@ localhost:3000 ←→ API ← 127.0.0.1:8000 ←→ SQLite / PostgreSQL
 - Event creation with validation
 - Real-time attendance updates
 - Django admin interface
-
-#admin login
-name: afrin@gmail.com
-pass:password123
-
-#user
-name:abc@gmail.com
-pass:0987654321

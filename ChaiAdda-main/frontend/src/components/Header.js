@@ -20,7 +20,7 @@ const Header = () => {
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: 'space-between',
-          padding: '1rem 0'
+          padding: '0.55rem 0'
         }}>
           {/* Logo */}
           <Link 
@@ -31,11 +31,11 @@ const Header = () => {
               gap: '0.5rem',
               color: '#294f45',
               textDecoration: 'none',
-              fontSize: '1.5rem',
+              fontSize: '1.25rem',
               fontWeight: 'bold'
             }}
           >
-            <span style={{ fontSize: '1.5rem' }}>☕</span>
+            <span style={{ fontSize: '1.25rem' }}>☕</span>
             ChaiAdda
           </Link>
 
@@ -47,6 +47,10 @@ const Header = () => {
           }}>
             {user ? (
               <>
+                <Link to="/clubs" style={{ color: '#294f45', textDecoration: 'none', fontWeight: 600 }}>Clubs</Link>
+                {!user.is_admin && !user.is_superuser && (
+                  <Link to="/highlights" style={{ color: '#294f45', textDecoration: 'none', fontWeight: 600 }}>Highlights</Link>
+                )}
                 {/* User Info */}
                 <div style={{ 
                   display: 'flex', 
@@ -57,6 +61,9 @@ const Header = () => {
                 }}>
                   {/* User Avatar & Info */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <Link to="/volunteers" className="btn btn-secondary" style={{ fontSize: '0.875rem', padding: '0.5rem 1rem' }}>
+                      Volunteer dashboard
+                    </Link>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ 
                         fontSize: '0.875rem', 
@@ -113,9 +120,14 @@ const Header = () => {
                       Logout
                     </button>
                     {(user.is_admin || user.is_superuser) && (
-                      <Link to="/create-event" className="btn btn-primary" style={{ fontSize: '0.875rem', padding: '0.5rem 1rem' }}>
-                        Create Event
-                      </Link>
+                      <>
+                        <Link to="/create-club" className="btn btn-secondary" style={{ fontSize: '0.875rem', padding: '0.5rem 1rem' }}>
+                          Create Club
+                        </Link>
+                        <Link to="/create-event" className="btn btn-primary" style={{ fontSize: '0.875rem', padding: '0.5rem 1rem' }}>
+                          Create Event
+                        </Link>
+                      </>
                     )}
                   </div>
                 </div>
@@ -163,10 +175,26 @@ const Header = () => {
           }}>
             {user ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {(user.is_admin || user.is_superuser) && (
-                  <Link to="/create-event" className="btn btn-primary" onClick={() => setIsMenuOpen(false)}>
-                    Create Event
+                <Link to="/clubs" className="btn btn-secondary" onClick={() => setIsMenuOpen(false)}>
+                  Clubs
+                </Link>
+                <Link to="/volunteers" className="btn btn-secondary" onClick={() => setIsMenuOpen(false)}>
+                  Volunteer dashboard
+                </Link>
+                {!user.is_admin && !user.is_superuser && (
+                  <Link to="/highlights" className="btn btn-secondary" onClick={() => setIsMenuOpen(false)}>
+                    Highlights
                   </Link>
+                )}
+                {(user.is_admin || user.is_superuser) && (
+                  <>
+                    <Link to="/create-club" className="btn btn-secondary" onClick={() => setIsMenuOpen(false)}>
+                      Create Club
+                    </Link>
+                    <Link to="/create-event" className="btn btn-primary" onClick={() => setIsMenuOpen(false)}>
+                      Create Event
+                    </Link>
+                  </>
                 )}
                 <div style={{ 
                   paddingBottom: '0.75rem',

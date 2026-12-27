@@ -65,8 +65,8 @@ body {
 .events-hero-content {
   position: relative;
   z-index: 1;
-  padding-top: 7.5rem;
-  padding-bottom: 7rem;
+  padding-top: 6rem;
+  padding-bottom: 5.5rem;
   color: white;
 }
 
@@ -81,7 +81,7 @@ body {
 .events-hero h1 {
   max-width: 650px;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(3.2rem, 7vw, 6.4rem);
+  font-size: clamp(2.5rem, 4.2vw, 3.8rem);
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: 0;
@@ -110,6 +110,145 @@ body {
 .events-list-section {
   padding-top: 4.5rem;
   padding-bottom: 5rem;
+}
+
+.highlight-page {
+  min-height: 70vh;
+  padding: 3.5rem 0 5rem;
+  background: linear-gradient(125deg, #c7dfd1 0%, #f1d4ae 48%, #cbd4ed 100%);
+}
+
+.highlight-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.highlight-heading h1 {
+  color: #26352e;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.7rem;
+  font-weight: 500;
+}
+
+.highlight-heading > p {
+  max-width: 380px;
+  color: #68756d;
+}
+
+.highlight-upload {
+  display: grid;
+  grid-template-columns: 1fr 180px auto;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  padding: 1.25rem;
+  border: 1px solid #d7d2c4;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.highlight-upload-fields {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.highlight-upload label {
+  display: grid;
+  gap: 0.35rem;
+  color: #536258;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.highlight-upload input,
+.highlight-upload select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #cbc8ba;
+  border-radius: 5px;
+  background: #fff;
+  color: #26352e;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.highlight-preview {
+  width: 180px;
+  height: 120px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.highlight-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.highlight-card {
+  overflow: hidden;
+  border: 1px solid #d7d2c4;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 24px rgba(55, 35, 28, 0.08);
+}
+
+.highlight-card > img {
+  width: 100%;
+  height: 240px;
+  display: block;
+  object-fit: cover;
+}
+
+.highlight-card-content {
+  padding: 1.1rem;
+}
+
+.highlight-event {
+  color: #a85e40;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.highlight-card h2 {
+  margin: 0.35rem 0 0.7rem;
+  color: #26352e;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.highlight-meta {
+  color: #68756d;
+  font-size: 0.78rem;
+}
+
+.highlight-delete {
+  margin-top: 0.8rem;
+  border: none;
+  background: none;
+  color: #a33f35;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.highlight-empty,
+.highlight-status {
+  padding: 2.5rem;
+  border: 1px dashed #aaa893;
+  border-radius: 8px;
+  color: #68756d;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .events-section-heading {
@@ -504,6 +643,231 @@ header .btn-primary:hover {
   font-size: 0.75rem;
 }
 
+.volunteer-event-actions,
+.volunteer-manager-toggle {
+  margin-top: 0.8rem;
+}
+
+.volunteer-apply-form,
+.volunteer-manager-panel {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e7e2d8;
+}
+
+.volunteer-apply-form label,
+.volunteer-assignment-grid label,
+.volunteer-certificate-field {
+  display: grid;
+  gap: 0.35rem;
+  color: #536258;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.volunteer-apply-form input,
+.volunteer-apply-form select,
+.volunteer-apply-form textarea,
+.volunteer-assignment-grid input,
+.volunteer-assignment-grid select,
+.volunteer-certificate-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #d8d8cf;
+  border-radius: 4px;
+  background: #fff;
+  color: #26352e;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.volunteer-apply-form textarea {
+  resize: vertical;
+}
+
+.volunteer-application-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.volunteer-status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #d8d8cf;
+  border-radius: 3px;
+  background: #f5f4ef;
+  color: #536258;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.volunteer-status.is-approved,
+.volunteer-status.is-completed {
+  border-color: #b7d4bd;
+  background: #e8f2e9;
+  color: #315a3f;
+}
+
+.volunteer-status.is-rejected {
+  border-color: #e6b7b2;
+  background: #fff0ed;
+  color: #a33f35;
+}
+
+.volunteer-manager-panel {
+  padding: 1rem;
+  border: 1px solid #dedbd1;
+  border-radius: 4px;
+  background: #f8f8f3;
+}
+
+.volunteer-manager-panel h4 {
+  display: flex;
+  justify-content: space-between;
+  color: #26352e;
+  font-size: 0.95rem;
+}
+
+.volunteer-manager-panel h4 span {
+  color: #68756d;
+  font-size: 0.78rem;
+}
+
+.volunteer-manager-row {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e3e1d8;
+}
+
+.volunteer-applicant-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.volunteer-applicant-heading > div {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.volunteer-applicant-heading strong {
+  color: #26352e;
+  font-size: 0.85rem;
+}
+
+.volunteer-applicant-heading span:not(.volunteer-status),
+.volunteer-skills,
+.volunteer-panel-message,
+.volunteer-panel-error,
+.volunteer-checkin-note {
+  color: #68756d;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.volunteer-panel-error {
+  color: #a33f35;
+}
+
+.volunteer-assignment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.volunteer-dashboard {
+  min-height: 70vh;
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+
+.volunteer-dashboard-heading,
+.volunteer-dashboard-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.volunteer-dashboard-heading {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid #d9ded5;
+}
+
+.volunteer-dashboard-heading h1 {
+  color: #26352e;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.4rem;
+  font-weight: 500;
+}
+
+.volunteer-dashboard-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.volunteer-dashboard-item {
+  padding: 1.2rem;
+  border: 1px solid #dedbd1;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.volunteer-dashboard-title h2 {
+  color: #26352e;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.volunteer-dashboard-title p,
+.volunteer-event-date {
+  color: #68756d;
+  font-size: 0.82rem;
+}
+
+.volunteer-duty-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+
+.volunteer-duty-details div {
+  min-width: 0;
+}
+
+.volunteer-duty-details dt {
+  color: #68756d;
+  font-size: 0.72rem;
+}
+
+.volunteer-duty-details dd {
+  color: #26352e;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.volunteer-certificate-note,
+.volunteer-completed-note {
+  margin: 0.7rem 0;
+  color: #315a3f;
+  font-size: 0.82rem;
+}
+
 .event-tile .btn-primary {
   border: 1px solid #f0c778;
   background: #f0c778;
@@ -587,6 +951,31 @@ header .btn-primary:hover {
 }
 
 @media (max-width: 800px) {
+  .highlight-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .highlight-heading h1 {
+    font-size: 2rem;
+  }
+
+  .highlight-upload {
+    grid-template-columns: 1fr;
+  }
+
+  .highlight-upload-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .highlight-preview {
+    width: 100%;
+  }
+
+  .highlight-gallery {
+    grid-template-columns: 1fr;
+  }
+
   .event-calendar-layout {
     grid-template-columns: 1fr;
   }
@@ -1001,6 +1390,20 @@ header .btn-primary:hover {
   .grid-cols-2,
   .grid-cols-3 {
     grid-template-columns: 1fr;
+  }
+
+  .volunteer-assignment-grid,
+  .volunteer-duty-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .volunteer-dashboard-heading,
+  .volunteer-dashboard-title {
+    align-items: flex-start;
+  }
+
+  .volunteer-dashboard-heading h1 {
+    font-size: 1.8rem;
   }
 }
 

@@ -7,6 +7,11 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import CreateEvent from './pages/CreateEvent';
 import Events from './pages/Events';
+import VolunteerDashboard from './pages/VolunteerDashboard';
+import Clubs from './pages/Clubs';
+import ClubDetail from './pages/ClubDetail';
+import CreateClub from './pages/CreateClub';
+import Highlights from './pages/Highlights';
 import './styles/globals.css';
 
 // Main App Component
@@ -32,6 +37,17 @@ const AppContent = () => {
           />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/volunteers" element={user ? <VolunteerDashboard /> : <Navigate to="/login" replace />} />
+          <Route path="/clubs" element={user ? <Clubs /> : <Navigate to="/login" replace />} />
+          <Route path="/clubs/:clubId" element={user ? <ClubDetail /> : <Navigate to="/login" replace />} />
+          <Route
+            path="/highlights"
+            element={user && !user.is_admin && !user.is_superuser ? <Highlights /> : <Navigate to="/" replace />}
+          />
+          <Route
+            path="/create-club"
+            element={user && (user.is_admin || user.is_superuser) ? <CreateClub /> : <Navigate to="/" replace />}
+          />
           <Route
             path="/create-event"
             element={user && (user.is_admin || user.is_superuser) ? <CreateEvent /> : <Navigate to="/" replace />}

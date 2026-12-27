@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import VolunteerManagerPanel from '../components/VolunteerManagerPanel';
+import ClubManagementCard from '../components/ClubManagementCard';
 
 const API_BASE_URL = 'http://localhost:8000/api';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -17,6 +19,10 @@ const Events = () => {
   const [editForm, setEditForm] = useState(null);
   const [actionError, setActionError] = useState('');
   const [attendanceBusy, setAttendanceBusy] = useState(null);
+  const [volunteerApplications, setVolunteerApplications] = useState({});
+  const [volunteerFormEventId, setVolunteerFormEventId] = useState(null);
+  const [volunteerDraft, setVolunteerDraft] = useState({ requested_role: 'Registration Desk', skills: '' });
+  const [managingVolunteersEventId, setManagingVolunteersEventId] = useState(null);
   const [editImageFile, setEditImageFile] = useState(null);
   const [editImagePreview, setEditImagePreview] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,6 +34,7 @@ const Events = () => {
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [clubs, setClubs] = useState([]);
 
   useEffect(() => {
     if (!editImageFile) {
@@ -40,15 +47,24 @@ const Events = () => {
   }, [editImageFile]);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/events/`, { credentials: 'include' })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.detail || data.error || 'Could not load events.');
-        }
-        return data;
+    Promise.all([
+      fetch(`${API_BASE_URL}/events/`, { credentials: 'include' }),
+      fetch(`${API_BASE_URL}/volunteers/mine/`, { credentials: 'include' }),
+      fetch(`${API_BASE_URL}/clubs/`, { credentials: 'include' }),
+    ])
+      .then(async ([eventsResponse, applicationsResponse, clubsResponse]) => {
+        const [eventsData, applicationsData, clubsData] = await Promise.all([
+          eventsResponse.json(),
+          applicationsResponse.json(),
+          clubsResponse.json(),
+        ]);
+        if (!eventsResponse.ok) throw new Error(eventsData.detail || eventsData.error || 'Could not load events.');
+        if (!applicationsResponse.ok) throw new Error(applicationsData.detail || applicationsData.error || 'Could not load your volunteer applications.');
+        if (!clubsResponse.ok) throw new Error(clubsData.detail || clubsData.error || 'Could not load clubs.');
+        setEvents(eventsData);
+        setClubs(clubsData);
+        setVolunteerApplications(Object.fromEntries(applicationsData.map((application) => [application.event, application])));
       })
-      .then(setEvents)
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false));
   }, []);
@@ -93,6 +109,9 @@ const Events = () => {
       location: event.location,
       capacity: event.capacity,
       requires_registration: event.requires_registration,
+      club_id: event.club?.id || '',
+      volunteer_needed: event.volunteer_needed,
+      volunteer_roles: event.volunteer_roles || '',
     });
   };
 
@@ -111,7 +130,12 @@ const Events = () => {
         ...editForm,
         category_id: Number(editForm.category_id),
         capacity: Number(editForm.capacity),
-      }).forEach(([key, value]) => payload.append(key, value));
+        club_id: editForm.club_id ? Number(editForm.club_id) : '',
+      }).forEach(([key, value]) => {
+        if (!(key === 'club_id' && value === '') && !(key === 'volunteer_roles' && !editForm.volunteer_needed)) {
+          payload.append(key, value);
+        }
+      });
       if (editImageFile) payload.append('image', editImageFile);
 
       const response = await fetch(`${API_BASE_URL}/events/${editingEvent}/`, {
@@ -173,6 +197,27 @@ const Events = () => {
     }
   };
 
+  const applyAsVolunteer = async (submitEvent, event) => {
+    submitEvent.preventDefault();
+    setActionError('');
+    try {
+      const csrfToken = await getCsrfToken();
+      const response = await fetch(`${API_BASE_URL}/events/${event.id}/volunteers/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        credentials: 'include',
+        body: JSON.stringify(volunteerDraft),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || data.detail || 'Could not submit volunteer application.');
+      setVolunteerApplications((current) => ({ ...current, [event.id]: data }));
+      setVolunteerFormEventId(null);
+      setVolunteerDraft({ requested_role: 'Registration Desk', skills: '' });
+    } catch (requestError) {
+      setActionError(requestError.message);
+    }
+  };
+
   return (
     <div className="events-home">
       <section className="events-hero">
@@ -188,6 +233,30 @@ const Events = () => {
           <a className="btn btn-primary events-hero-button" href="#upcoming-events">Explore events <span aria-hidden="true">↓</span></a>
         </div>
       </section>
+
+      {clubs.some((club) => club.is_following) && (
+        <section className="container events-list-section">
+          <div className="events-section-heading">
+            <div>
+              <p className="events-eyebrow">FROM YOUR COMMUNITY</p>
+              <h2>Followed Clubs</h2>
+            </div>
+          </div>
+          <div className="events-grid">
+            {clubs.filter((club) => club.is_following).map((club) => (
+              <ClubManagementCard
+                key={club.id}
+                club={club}
+                imageClassName="event-tile-image"
+                viewButtonClassName="btn btn-secondary"
+                viewButtonLabel="View club"
+                onUpdate={(updatedClub) => setClubs((current) => current.map((item) => (item.id === updatedClub.id ? updatedClub : item)))}
+                onDelete={(clubId) => setClubs((current) => current.filter((item) => item.id !== clubId))}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="upcoming-events" className="container events-list-section">
         <div className="events-section-heading">
@@ -250,6 +319,9 @@ const Events = () => {
                   {event.category && <span className="event-category" style={{ '--category-color': event.category.color }}>{event.category.name}</span>}
                 </div>
                 <h3>{event.title}</h3>
+                {event.club && (
+                  <p><strong>Organized by:</strong> {event.club.name}</p>
+                )}
                 <p>{event.description}</p>
                 <div className="event-meta">
                   <span>◷ {event.time}</span>
@@ -266,6 +338,66 @@ const Events = () => {
                     >
                       {attendanceBusy === event.id ? 'Please wait...' : event.is_attending ? 'Leave event' : event.available_spots <= 0 ? 'Event full' : 'Join event'}
                     </button>
+                  </div>
+                )}
+                {event.volunteer_needed && event.volunteer_roles && (
+                  <p><strong>Volunteer roles:</strong> {event.volunteer_roles}</p>
+                )}
+                {currentUser && event.volunteer_needed && !canManage(event) && !event.is_past && (
+                  <div className="volunteer-event-actions">
+                    {volunteerApplications[event.id] && volunteerFormEventId !== event.id ? (
+                      <div className="volunteer-application-summary">
+                        <span className={`volunteer-status is-${volunteerApplications[event.id].status}`}>
+                          Volunteer application: {volunteerApplications[event.id].status}
+                        </span>
+                        {volunteerApplications[event.id].status === 'rejected' && (
+                          <button className="btn btn-secondary" type="button" onClick={() => {
+                            setVolunteerDraft({
+                              requested_role: volunteerApplications[event.id].requested_role,
+                              skills: volunteerApplications[event.id].skills || '',
+                            });
+                            setVolunteerFormEventId(event.id);
+                          }}>Apply again</button>
+                        )}
+                      </div>
+                    ) : volunteerFormEventId === event.id ? (
+                      <form className="volunteer-apply-form" onSubmit={(submitEvent) => applyAsVolunteer(submitEvent, event)}>
+                        <label>Preferred role
+                          <select value={volunteerDraft.requested_role} onChange={(e) => setVolunteerDraft({ ...volunteerDraft, requested_role: e.target.value })}>
+                            {(event.volunteer_roles
+                              ? event.volunteer_roles.split(',').map((role) => role.trim()).filter(Boolean)
+                              : ['Registration Desk', 'Crowd Control', 'Photography', 'Stage/Tech Support', 'Guest Hospitality', 'Other']
+                            ).map((role) => <option key={role}>{role}</option>)}
+                          </select>
+                        </label>
+                        <label>Relevant skills
+                          <textarea rows="2" maxLength="2000" value={volunteerDraft.skills} onChange={(e) => setVolunteerDraft({ ...volunteerDraft, skills: e.target.value })} placeholder="Tell the organizer what you can help with" />
+                        </label>
+                        <div className="event-actions">
+                          <button className="btn btn-primary" type="submit">Submit application</button>
+                          <button className="btn btn-secondary" type="button" onClick={() => setVolunteerFormEventId(null)}>Cancel</button>
+                        </div>
+                      </form>
+                    ) : (
+                      <button className="btn btn-secondary" type="button" onClick={() => {
+                        const firstRole = event.volunteer_roles
+                          ?.split(',')
+                          .map((role) => role.trim())
+                          .find(Boolean) || 'Registration Desk';
+                        setVolunteerDraft({ requested_role: firstRole, skills: '' });
+                        setVolunteerFormEventId(event.id);
+                      }}>Apply as volunteer</button>
+                    )}
+                  </div>
+                )}
+                {canManage(event) && (
+                  <div className="volunteer-manager-toggle">
+                    <button className="btn btn-secondary" type="button" onClick={() => setManagingVolunteersEventId(
+                      managingVolunteersEventId === event.id ? null : event.id
+                    )}>
+                      {managingVolunteersEventId === event.id ? 'Close volunteer review' : 'Review volunteers'}
+                    </button>
+                    {managingVolunteersEventId === event.id && <VolunteerManagerPanel event={event} />}
                   </div>
                 )}
                 {canManage(event) && <div className="event-actions"><button className="btn btn-secondary" type="button" onClick={() => startEditing(event)}>Edit</button><button className="btn btn-danger" type="button" onClick={() => deleteEvent(event.id)}>Delete</button></div>}

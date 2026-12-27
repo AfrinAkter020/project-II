@@ -21,8 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*#dar=5+7$#e*v=ly4a#g79$wae%epm&&(fomc$1rrgb3d)m!i'
-
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-change-before-production')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
@@ -81,8 +80,8 @@ if os.environ.get('DB_ENGINE', 'postgresql').lower() in {'postgres', 'postgresql
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('POSTGRES_DB', 'chaiadda'),
-            'USER': os.environ.get('POSTGRES_USER', 'postgres'),
+            'NAME': os.environ.get('POSTGRES_DB', 'chai_adda_db'),
+            'USER': os.environ.get('POSTGRES_USER', 'chaiadda_app'),
             'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
             'HOST': os.environ.get('POSTGRES_HOST', '127.0.0.1'),
             'PORT': os.environ.get('POSTGRES_PORT', '5432'),
@@ -156,6 +155,8 @@ REST_FRAMEWORK = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -177,8 +178,10 @@ CORS_EXPOSE_HEADERS = ['Set-Cookie']
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
 ]
-CSRF_COOKIE_SAMESITE = None
+CSRF_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SECURE = False
 CSRF_COOKIE_HTTPONLY = False
 
@@ -186,7 +189,7 @@ CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_AGE = 86400  # 24 hours
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_HTTPONLY = False  # Allow JS access for debugging
-SESSION_COOKIE_SAMESITE = None  # Allow cross-origin for localhost
+SESSION_COOKIE_SAMESITE = 'Lax'  # Localhost frontend and backend use the same site
 SESSION_COOKIE_NAME = 'sessionid'
 SESSION_COOKIE_DOMAIN = None  # Same domain as server
 SESSION_COOKIE_SECURE = False  # False for HTTP development
@@ -194,3 +197,6 @@ SESSION_COOKIE_PATH = '/'
 
 # Custom User Model
 AUTH_USER_MODEL = 'events.User'
+AUTHENTICATION_BACKENDS = [
+    'events.auth_backends.EmailOrUsernameBackend',
+]

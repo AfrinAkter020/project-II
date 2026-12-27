@@ -46,3 +46,18 @@ jspm_packages/
 
 # Optional eslint cache
 .eslintcache
+# Local database, uploads, and Python cache
+backend/db.sqlite3
+backend/media/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Exclude local database exports and Python bytecode
+backend/db.sqlite3*
+backend/sqlite*.json
+**/__pycache__/
+
+# Contains hard-coded account details; use manage.py createsuperuser
+backend/create_superuser_script.py

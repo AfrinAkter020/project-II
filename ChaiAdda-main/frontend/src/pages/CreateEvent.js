@@ -6,6 +6,7 @@ const API_BASE_URL = 'http://localhost:8000/api';
 const CreateEvent = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
+  const [clubs, setClubs] = useState([]);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -15,6 +16,9 @@ const CreateEvent = () => {
     location: '',
     capacity: 50,
     requires_registration: true,
+    club_id: '',
+    volunteer_needed: false,
+    volunteer_roles: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,6 +40,13 @@ const CreateEvent = () => {
       .then((response) => response.json())
       .then((data) => setCategories(data))
       .catch(() => setError('Could not load event categories.'));
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/clubs/`)
+      .then((response) => response.json())
+      .then((data) => setClubs(data))
+      .catch(() => setError('Could not load clubs.'));
   }, []);
 
   const handleChange = (event) => {
@@ -61,7 +72,12 @@ const CreateEvent = () => {
         ...formData,
         category_id: Number(formData.category_id),
         capacity: Number(formData.capacity),
-      }).forEach(([key, value]) => payload.append(key, value));
+        club_id: formData.club_id ? Number(formData.club_id) : '',
+      }).forEach(([key, value]) => {
+        if (!(key === 'club_id' && value === '') && !(key === 'volunteer_roles' && !formData.volunteer_needed)) {
+          payload.append(key, value);
+        }
+      });
       if (imageFile) payload.append('image', imageFile);
 
       const response = await fetch(`${API_BASE_URL}/events/create/`, {
@@ -137,6 +153,29 @@ const CreateEvent = () => {
                   <label className="form-label">Location</label>
                   <input name="location" className="form-input" value={formData.location} onChange={handleChange} required />
                 </div>
+                <div className="form-group">
+                  <label className="form-label">Organized By (Club/Department)</label>
+                  <select name="club_id" className="form-input" value={formData.club_id} onChange={handleChange}>
+                    <option value="">No club / Department event</option>
+                    {clubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
+                  </select>
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+                  <input name="volunteer_needed" type="checkbox" checked={formData.volunteer_needed} onChange={handleChange} />
+                  Volunteer Needed
+                </label>
+                {formData.volunteer_needed && (
+                  <div className="form-group">
+                    <label className="form-label">Volunteer Roles</label>
+                    <input
+                      name="volunteer_roles"
+                      className="form-input"
+                      value={formData.volunteer_roles}
+                      onChange={handleChange}
+                      placeholder="Stage Management, Decoration, Guest Reception"
+                    />
+                  </div>
+                )}
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
                   <input name="requires_registration" type="checkbox" checked={formData.requires_registration} onChange={handleChange} />
                   Require attendees to register
